@@ -5,14 +5,11 @@
   const grid = document.querySelector("[data-grid]");
   if (!btn || !grid) return;
 
-  const KEY = "laflare-view";
-  const save = (value) => {
-    try {
-      localStorage.setItem(KEY, value);
-    } catch (err) {
-      /* private mode */
-    }
-  };
+  try {
+    localStorage.removeItem("laflare-view");
+  } catch (err) {
+    /* private mode */
+  }
 
   const titleEl = document.querySelector("h2.product-title[data-product-title], .stage > [data-product-title]");
 
@@ -30,7 +27,6 @@
   btn.addEventListener("click", () => {
     const on = !body.classList.contains("is-grid");
     body.classList.toggle("is-grid", on);
-    save(on ? "grid" : "flow");
     window.scrollTo(0, 0);
     sync();
   });

@@ -26,19 +26,12 @@
   else
     assign grid_crumb = 'general.accessibility.shop' | t
   endif
+  assign price_currency = cart.currency.iso_code | default: shop.currency
 -%}
 
 {% if show_intro and request.page_type == 'index' %}
   {% render 'intro-gate' %}
 {% endif %}
-
-{%- if show_view_toggle -%}
-  <script>
-    try {
-      if (localStorage.getItem('laflare-view') === 'grid') document.body.classList.add('is-grid');
-    } catch (e) {}
-  </script>
-{%- endif -%}
 
 <main id="Main" class="stage">
   <p class="stage-loader" role="status">{{ 'general.accessibility.loading' | t }}</p>
@@ -205,7 +198,7 @@
               </span>
               <span class="grid-card__meta">
                 <span class="grid-card__title">{{ item.title }}</span>
-                <span class="grid-card__price">{{ item.price | money_without_currency | append: ' CZK' }}</span>
+                <span class="grid-card__price">{{ item.price | money_without_currency | strip | append: ' ' | append: price_currency }}</span>
               </span>
             </a>
             {%- if item.available -%}
@@ -217,7 +210,7 @@
                     data-grid-add
                     data-variant-id="{{ variant.id }}"
                     data-variant-title="{{ variant.title | escape }}"
-                    data-variant-price="{{ variant.price | money_without_currency | append: ' CZK' | strip | escape }}"
+                    data-variant-price="{{ variant.price | money_without_currency | strip | append: ' ' | append: price_currency | escape }}"
                     {% unless variant.available %}disabled aria-disabled="true"{% endunless %}
                   >
                     {{ variant.title }}
@@ -347,7 +340,7 @@
           "type": {{ upsell_type | json }},
           "available": {{ item.available }},
           "price": {{ item.price }},
-          "price_formatted": {{ item.price | money_without_currency | append: ' CZK' | strip | json }},
+          "price_formatted": {{ item.price | money_without_currency | strip | append: ' ' | append: price_currency | json }},
           "description": {{ item.description | strip_html | json }},
           "description_html": {{ item.description | json }},
           "images": [
@@ -362,7 +355,7 @@
                 "title": {{ variant.title | json }},
                 "available": {{ variant.available }},
                 "price": {{ variant.price }},
-                "price_formatted": {{ variant.price | money_without_currency | append: ' CZK' | strip | json }}
+                "price_formatted": {{ variant.price | money_without_currency | strip | append: ' ' | append: price_currency | json }}
               }{% unless forloop.last %},{% endunless %}
             {% endfor %}
           ]
