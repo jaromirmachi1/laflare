@@ -309,7 +309,7 @@
       return stripMoneyHtml(product().price_formatted);
     const n = Number(centsOrString);
     if (Number.isNaN(n)) return stripMoneyHtml(centsOrString);
-    return `${Math.round(n).toLocaleString("cs-CZ")} CZK`;
+    return formatMajor(n, data.currency);
   }
 
   function cartCurrency(cart) {
@@ -327,10 +327,15 @@
   }
 
   function formatMajor(amount, currency) {
-    const n = Math.round(Number(amount) || 0);
-    const code = String(currency || "CZK").toUpperCase();
-    if (code === "EUR") return `${n.toLocaleString("cs-CZ")} EUR`;
-    return `${n.toLocaleString("cs-CZ")} CZK`;
+    const code = String(currency || data.currency || "CZK").toUpperCase();
+    const n = Number(amount) || 0;
+    if (code === "CZK") {
+      return `${Math.round(n).toLocaleString("cs-CZ")} CZK`;
+    }
+    return `${n.toLocaleString("cs-CZ", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })} ${code}`;
   }
 
   function formatCrowns(crowns) {
